@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speak It Right &mdash; Say who you are</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#5E39A4;
+  --page:#FFFFFF;
+  --say:#9D98A6;
+  --ok:#2F7D52;
+  --ok-soft:#E6F1EA;
+  --ok-line:#A9CDB6;
+  --ink-deep:#45276F;
+  --charcoal:#272232;
+  --mint:#DED0F2;
+  --mint-pale:#F4EEFC;
+  --tile-pale:#E6DAF8;
+  --mint-line:#C6B0E6;
+  --sand:#FAE3D6;
+  --sand-line:#EFCBB6;
+  --orange:#3A3F4A;
+  --gray:#726D7A;
+  --hair:#E1DBEA;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:#FFFFFF;color:var(--charcoal);
+  font-family:"Manrope",system-ui,-apple-system,sans-serif;
+  min-height:100vh;
+}
+
+/* progress hairline */
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--ink);width:0;transition:width .3s ease;z-index:60}
+
+/* top bar */
+.bar{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  padding:20px 32px;max-width:1120px;margin:0 auto}
+.mark{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--charcoal)}
+.lesson{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gray);margin-top:3px;padding-left:29px}
+.mark svg{display:block}
+.meta{font-size:14px;font-weight:600;color:var(--gray);letter-spacing:.01em}
+.meta b{color:var(--charcoal);font-weight:700}
+.setsbtn{font-family:inherit;font-size:14px;font-weight:700;color:var(--charcoal);background:none;
+  border:1px solid var(--hair);border-radius:999px;padding:8px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+.setsbtn:hover{border-color:#C8B6E4;background:var(--mint-pale)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(39,34,50,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:70}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:320px;max-width:88vw;background:#fff;
+  transform:translateX(100%);transition:transform .24s ease;z-index:80;padding:26px 22px;overflow-y:auto;
+  box-shadow:-24px 0 60px rgba(39,34,50,.10)}
+.drawer.open{transform:translateX(0)}
+.drawer h2{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-bottom:16px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  font-family:inherit;font-size:16px;font-weight:600;color:var(--charcoal);text-align:left;
+  background:none;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;transition:background .15s}
+.setrow:hover{background:var(--mint-pale)}
+.setrow.on{background:var(--mint);color:var(--ink)}
+.setrow small{font-size:13px;font-weight:600;color:var(--gray)}
+.setrow.on small{color:var(--ink)}
+
+/* main */
+main{max-width:900px;margin:0 auto;padding:40px 32px 90px;text-align:center}
+
+.ru{white-space:pre-line;font-size:clamp(26px,4.6vw,46px);font-weight:800;line-height:1.16;letter-spacing:-.025em;
+  color:var(--ink);max-width:820px;margin:0 auto 36px;text-wrap:balance}
+
+/* assembly rail */
+.rail{min-height:88px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px;
+  padding:18px 16px;border-radius:20px;background:var(--mint-pale);
+  border:1px solid var(--hair);transition:background .18s,border-color .18s}
+.brk{flex-basis:100%;width:100%;height:0;margin:0}
+.rail.over{background:var(--mint);border-color:#9A7BCC}
+.rail.good{background:var(--mint);border-color:#8A68C4}
+.rail.bad{background:#EEEFF1;border-color:#CFD3D9}
+.rail:empty::before{content:attr(data-ph);color:#A09BA8;font-size:15px;font-weight:600}
+
+/* pool */
+.pool{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px auto 0;max-width:820px;min-height:48px}
+
+/* word blocks */
+.w{font-family:inherit;font-weight:600;line-height:1.25;cursor:pointer;border:0;
+  border-radius:12px;transition:transform .12s ease,box-shadow .12s ease,background .15s,color .15s}
+.pool .w{font-size:clamp(16px,2.2vw,21px);padding:12px 17px;background:#fff;color:var(--charcoal);
+  box-shadow:0 1px 2px rgba(39,34,50,.05),0 0 0 1px var(--hair) inset}
+.pool .w.c1{background:var(--tile-pale);box-shadow:0 1px 2px rgba(39,34,50,.05),0 0 0 1px var(--mint-line) inset}
+.pool .w.c2{background:var(--sand);box-shadow:0 1px 2px rgba(39,34,50,.05),0 0 0 1px var(--sand-line) inset}
+.pool .w.c3{background:var(--mint);box-shadow:0 1px 2px rgba(39,34,50,.05),0 0 0 1px #C6B0E6 inset}
+.pool .w:hover{transform:translateY(-2px) rotate(0deg)!important;box-shadow:0 6px 16px rgba(39,34,50,.10)}
+.pool .w.hint{background:var(--ink);color:#fff;box-shadow:0 6px 18px rgba(94,57,164,.26)}
+
+.rail .w{font-size:clamp(19px,2.9vw,27px);padding:7px 12px;background:#fff;color:var(--ink);
+  transform:none!important;box-shadow:0 1px 2px rgba(39,34,50,.06)}
+.rail .w:hover{background:#fff;box-shadow:0 4px 12px rgba(39,34,50,.12)}
+.rail .w.wrong{color:var(--orange);background:#E7E9EC;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:3px}
+.rail .w.right{color:var(--ink)}
+.w.dragging{opacity:.35}
+
+/* actions */
+.actions{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:36px;flex-wrap:wrap}
+.cta{font-family:inherit;font-size:16px;font-weight:700;color:#fff;background:var(--ink);
+  border:0;border-radius:12px;padding:15px 34px;cursor:pointer;transition:background .15s,transform .12s}
+.cta:hover{background:var(--ink-deep);transform:translateY(-1px)}
+.quiet{font-family:inherit;font-size:15px;font-weight:600;color:var(--gray);background:none;border:0;
+  border-radius:10px;padding:14px 16px;cursor:pointer;transition:color .15s,background .15s}
+.quiet:hover{color:var(--charcoal);background:var(--mint-pale)}
+
+.msg{margin-top:18px;font-size:15px;font-weight:700;min-height:22px}
+.msg.ok{color:var(--ink)}
+.msg.no{color:var(--orange)}
+
+/* solved */
+.result{max-width:760px;margin:34px auto 0;padding:30px 26px;border-radius:22px;background:var(--charcoal);
+  display:none}
+.result.show{display:block}
+.en{white-space:pre-line;font-size:clamp(19px,2.8vw,28px);font-weight:700;line-height:1.3;letter-spacing:-.015em;color:#fff}
+.say{margin-top:12px;font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#9D98A6}
+.listen{margin-top:20px;font-family:inherit;font-size:15px;font-weight:700;color:var(--charcoal);
+  background:#fff;border:0;border-radius:11px;padding:12px 24px;cursor:pointer;transition:transform .12s}
+.listen:hover{transform:translateY(-1px)}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:44px}
+.nav .quiet{padding:14px 22px}
+
+/* ---------- phone-first layout ---------- */
+body{padding-bottom:0}
+.bar{padding:10px 16px 8px}
+.mark{font-size:16px;gap:7px}
+.mark svg{width:17px;height:17px}
+.lesson{font-size:10px;margin-top:1px;padding-left:24px;letter-spacing:.11em}
+.setsbtn{padding:6px 13px;font-size:13px}
+.meta{font-size:13px}
+
+.top{position:sticky;top:0;z-index:50;background:var(--page);border-bottom:1px solid var(--hair)}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  max-width:720px;margin:0 auto;padding:0 16px 9px}
+.snd{display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;
+  border:1px solid var(--hair);background:#fff;color:var(--gray);border-radius:999px;
+  cursor:pointer;padding:0;flex:0 0 auto;transition:color .15s,border-color .15s}
+.snd[aria-pressed="true"]{color:var(--ink);border-color:var(--mint-line)}
+.snd svg{display:block}
+.langsw{display:inline-flex;border:1px solid var(--hair);border-radius:999px;
+  overflow:hidden;background:#fff;flex:0 0 auto;margin-right:8px}
+.lg{appearance:none;border:0;background:transparent;color:var(--gray);cursor:pointer;
+  font:600 11px/1 inherit;letter-spacing:.06em;padding:8px 10px;transition:background .15s,color .15s}
+.lg.on{background:var(--mint-pale);color:var(--ink)}
+.lg:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.snd svg[hidden]{display:none}
+.right{display:inline-flex;align-items:center;gap:8px}
+.tabs{display:inline-flex;gap:2px;background:var(--mint-pale);border-radius:10px;padding:3px}
+.tab{font-family:inherit;font-size:12px;font-weight:700;color:var(--gray);background:none;border:0;
+  border-radius:8px;padding:6px 12px;cursor:pointer;transition:background .15s,color .15s}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(39,34,50,.12)}
+
+
+main{max-width:880px;margin:0 auto;padding:20px 16px 0;text-align:center}
+.ru{font-size:clamp(19px,4.6vw,29px);font-weight:700;line-height:1.26;letter-spacing:-.015em;
+  color:var(--charcoal);max-width:800px;margin:0 auto 20px;text-wrap:balance}
+
+.rail{min-height:64px;gap:7px 5px;padding:12px 12px;border-radius:16px}
+.pool{gap:8px;margin-top:16px;min-height:44px}
+.pool .w{font-size:clamp(14px,3.6vw,16px);padding:7px 10px}
+.w.wrong{text-decoration:underline dotted}
+.rail .w{font-size:clamp(14px,3.6vw,16px);padding:5px 8px}
+
+.helpers{display:flex;justify-content:center;gap:2px;margin-top:14px}
+.helpers .quiet{font-size:14px;padding:9px 14px}
+.msg{margin-top:10px;font-size:14px;min-height:20px}
+.msg.no{text-decoration:underline dotted}
+
+.result{margin:18px auto 0;padding:18px 18px;border-radius:16px;max-width:640px}
+.en{font-size:clamp(16px,3.9vw,21px);line-height:1.38}
+.say{margin-top:8px;font-size:11px;letter-spacing:.1em}
+.listen{margin-top:14px;font-size:14px;padding:10px 20px}
+
+.dockpad{height:calc(78px + env(safe-area-inset-bottom))}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:55;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-top:1px solid var(--hair);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:9px;justify-content:center}
+.dock .inner{display:flex;align-items:center;gap:9px;width:100%;max-width:520px}
+.step{flex:0 0 52px;font-family:inherit;font-size:19px;font-weight:700;color:var(--ink);
+  background:#fff;border:1px solid var(--hair);border-radius:13px;padding:13px 0;cursor:pointer;
+  transition:background .15s,opacity .15s}
+.step:active{background:var(--mint-pale)}
+.step[disabled]{opacity:.32;cursor:default}
+.go{flex:1;font-family:inherit;font-size:16px;font-weight:700;color:#fff;background:var(--ink);
+  border:0;border-radius:13px;padding:15px 0;cursor:pointer;transition:background .15s}
+.go:active{background:var(--ink-deep)}
+.go.done{background:var(--ok)}
+
+/* correct is always green, never the accent — a rose-tinted card reads as an error */
+.rail.good{background:var(--ok-soft);border-color:var(--ok-line)}
+.rail.good .w{background:var(--ok);border-color:var(--ok);color:#fff}
+.msg.ok{color:var(--ok)}
+
+/* ---------- laptops: fill the screen instead of stranding the dock ---------- */
+@media (min-width:900px){
+  body{min-height:100vh;display:flex;flex-direction:column}
+  main{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;
+    max-width:1000px;padding-top:30px}
+  .bar,.strip{max-width:880px}
+  .dockpad{display:none}
+  .dock{position:static;background:transparent;backdrop-filter:none;border-top:0;
+    padding:4px 16px 34px}
+  .dock .inner{max-width:560px}
+  .rail{min-height:78px}
+  .helpers{margin-top:18px}
+}
+
+@media (max-width:600px){
+  .bar{padding:16px 18px}
+  main{padding:26px 18px 70px}
+  .ru{margin-bottom:30px}
+  .cta{padding:14px 28px;font-size:15px}
+  .result{padding:24px 20px;border-radius:18px}
+  main{padding:16px 14px 0}
+}
+</style>
+</head>
+<body>
+
+<div id="bar"></div>
+
+<div class="top">
+<header class="bar">
+  <div><div class="mark">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="1.2" y="1.2" width="7" height="7" rx="2" stroke="#272232" stroke-width="1.8"/>
+      <rect x="11" y="11" width="7.5" height="7.5" rx="2" fill="#5E39A4"/>
+    </svg>
+    Speak it right
+  </div>
+  <div class="lesson">Say who you are</div></div>
+  <button class="setsbtn" id="btnSets">Sets</button>
+</header>
+<div class="strip">
+  <span class="meta"><span id="setname"></span> &middot; <b id="pos"></b></span>
+  <span class="right">
+  <span class="langsw" role="group" aria-label="Prompt language">
+    <button class="lg on" id="lgRu" type="button">RU</button>
+    <button class="lg" id="lgUa" type="button">UA</button>
+  </span>
+  <button class="snd" id="btnSound" type="button" aria-label="Sound"><svg id="sndOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg><svg id="sndOff" hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="17" y1="9" x2="22" y2="15"></line><line x1="22" y1="9" x2="17" y2="15"></line></svg></button>
+  </span>
+</div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <h2>Sets</h2>
+  <div id="setlist"></div>
+</aside>
+
+<main>
+<section id="viewB">
+  <h1 class="ru" id="ru"></h1>
+
+  <div class="rail" id="answer" data-ph="Tap the words in order"></div>
+  <div class="pool" id="pool"></div>
+
+  <div class="helpers">
+    <button class="quiet" id="btnHint">Hint</button>
+    <button class="quiet" id="btnClear">Clear</button>
+    <button class="quiet" id="btnShow">Show</button>
+  </div>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="result" id="solved">
+    <p class="en" id="en"></p>
+    <p class="say">Say it out loud three times</p>
+    <button class="listen" id="btnSay">&#9654;&nbsp; Listen</button>
+  </div>
+
+</section>
+
+
+  <div class="dockpad"></div>
+</main>
+
+<div class="dock">
+  <div class="inner">
+    <button class="step" id="btnPrev" type="button" aria-label="Previous">&#8249;</button>
+    <button class="go" id="btnCheck" type="button">Check</button>
+    <button class="step" id="btnNext" type="button" aria-label="Next">&#8250;</button>
+  </div>
+</div>
+
+<script>
+var DATA = [{"title": "I am", "items": [{"ru": "Я учитель.", "ua": "Я вчитель.", "w": ["I", "am", "a", "teacher."]}, {"ru": "Я студент.", "ua": "Я студент.", "w": ["I", "am", "a", "student."]}, {"ru": "Я врач.", "ua": "Я лікар.", "w": ["I", "am", "a", "doctor."]}, {"ru": "Я медсестра.", "ua": "Я медсестра.", "w": ["I", "am", "a", "nurse."]}, {"ru": "Я водитель.", "ua": "Я водій.", "w": ["I", "am", "a", "driver."]}, {"ru": "Я повар.", "ua": "Я кухар.", "w": ["I", "am", "a", "cook."]}, {"ru": "Я мама.", "ua": "Я мама.", "w": ["I", "am", "a", "mom."]}, {"ru": "Я папа.", "ua": "Я тато.", "w": ["I", "am", "a", "dad."]}, {"ru": "Я дизайнер.", "ua": "Я дизайнер.", "w": ["I", "am", "a", "designer."]}, {"ru": "Я менеджер.", "ua": "Я менеджер.", "w": ["I", "am", "a", "manager."]}, {"ru": "Я официант.", "ua": "Я офіціант.", "w": ["I", "am", "a", "waiter."]}, {"ru": "Я певица.", "ua": "Я співачка.", "w": ["I", "am", "a", "singer."]}, {"ru": "Я художник.", "ua": "Я художник.", "w": ["I", "am", "an", "artist."]}, {"ru": "Я инженер.", "ua": "Я інженер.", "w": ["I", "am", "an", "engineer."]}, {"ru": "Я актёр.", "ua": "Я актор.", "w": ["I", "am", "an", "actor."]}]}, {"title": "You are", "items": [{"ru": "Ты студент.", "ua": "Ти студент.", "w": ["You", "are", "a", "student."]}, {"ru": "Ты учитель.", "ua": "Ти вчитель.", "w": ["You", "are", "a", "teacher."]}, {"ru": "Ты врач.", "ua": "Ти лікар.", "w": ["You", "are", "a", "doctor."]}, {"ru": "Ты друг.", "ua": "Ти друг.", "w": ["You", "are", "a", "friend."]}, {"ru": "Ты танцор.", "ua": "Ти танцюрист.", "w": ["You", "are", "a", "dancer."]}, {"ru": "Ты писатель.", "ua": "Ти письменник.", "w": ["You", "are", "a", "writer."]}, {"ru": "Ты юрист.", "ua": "Ти юрист.", "w": ["You", "are", "a", "lawyer."]}, {"ru": "Ты фермер.", "ua": "Ти фермер.", "w": ["You", "are", "a", "farmer."]}, {"ru": "Ты пекарь.", "ua": "Ти пекар.", "w": ["You", "are", "a", "baker."]}, {"ru": "Ты полицейский.", "ua": "Ти поліцейський.", "w": ["You", "are", "a", "police", "officer."]}, {"ru": "Ты художник.", "ua": "Ти художник.", "w": ["You", "are", "an", "artist."]}, {"ru": "Ты актриса.", "ua": "Ти акторка.", "w": ["You", "are", "an", "actress."]}]}, {"title": "He is", "items": [{"ru": "Он врач.", "ua": "Він лікар.", "w": ["He", "is", "a", "doctor."]}, {"ru": "Он водитель.", "ua": "Він водій.", "w": ["He", "is", "a", "driver."]}, {"ru": "Он студент.", "ua": "Він студент.", "w": ["He", "is", "a", "student."]}, {"ru": "Он пилот.", "ua": "Він пілот.", "w": ["He", "is", "a", "pilot."]}, {"ru": "Он фермер.", "ua": "Він фермер.", "w": ["He", "is", "a", "farmer."]}, {"ru": "Он официант.", "ua": "Він офіціант.", "w": ["He", "is", "a", "waiter."]}, {"ru": "Он повар.", "ua": "Він кухар.", "w": ["He", "is", "a", "cook."]}, {"ru": "Он певец.", "ua": "Він співак.", "w": ["He", "is", "a", "singer."]}, {"ru": "Он стоматолог.", "ua": "Він стоматолог.", "w": ["He", "is", "a", "dentist."]}, {"ru": "Он механик.", "ua": "Він механік.", "w": ["He", "is", "a", "mechanic."]}, {"ru": "Он инженер.", "ua": "Він інженер.", "w": ["He", "is", "an", "engineer."]}, {"ru": "Он актёр.", "ua": "Він актор.", "w": ["He", "is", "an", "actor."]}]}, {"title": "She is", "items": [{"ru": "Она медсестра.", "ua": "Вона медсестра.", "w": ["She", "is", "a", "nurse."]}, {"ru": "Она учительница.", "ua": "Вона вчителька.", "w": ["She", "is", "a", "teacher."]}, {"ru": "Она студентка.", "ua": "Вона студентка.", "w": ["She", "is", "a", "student."]}, {"ru": "Она врач.", "ua": "Вона лікарка.", "w": ["She", "is", "a", "doctor."]}, {"ru": "Она певица.", "ua": "Вона співачка.", "w": ["She", "is", "a", "singer."]}, {"ru": "Она танцовщица.", "ua": "Вона танцівниця.", "w": ["She", "is", "a", "dancer."]}, {"ru": "Она писательница.", "ua": "Вона письменниця.", "w": ["She", "is", "a", "writer."]}, {"ru": "Она юрист.", "ua": "Вона юристка.", "w": ["She", "is", "a", "lawyer."]}, {"ru": "Она менеджер.", "ua": "Вона менеджерка.", "w": ["She", "is", "a", "manager."]}, {"ru": "Она официантка.", "ua": "Вона офіціантка.", "w": ["She", "is", "a", "waitress."]}, {"ru": "Она художница.", "ua": "Вона художниця.", "w": ["She", "is", "an", "artist."]}, {"ru": "Она актриса.", "ua": "Вона акторка.", "w": ["She", "is", "an", "actress."]}]}, {"title": "It is", "items": [{"ru": "Это кот.", "ua": "Це кіт.", "w": ["It", "is", "a", "cat."]}, {"ru": "Это собака.", "ua": "Це собака.", "w": ["It", "is", "a", "dog."]}, {"ru": "Это книга.", "ua": "Це книжка.", "w": ["It", "is", "a", "book."]}, {"ru": "Это телефон.", "ua": "Це телефон.", "w": ["It", "is", "a", "phone."]}, {"ru": "Это машина.", "ua": "Це машина.", "w": ["It", "is", "a", "car."]}, {"ru": "Это ручка.", "ua": "Це ручка.", "w": ["It", "is", "a", "pen."]}, {"ru": "Это сумка.", "ua": "Це сумка.", "w": ["It", "is", "a", "bag."]}, {"ru": "Это подарок.", "ua": "Це подарунок.", "w": ["It", "is", "a", "gift."]}, {"ru": "Это ключ.", "ua": "Це ключ.", "w": ["It", "is", "a", "key."]}, {"ru": "Это торт.", "ua": "Це торт.", "w": ["It", "is", "a", "cake."]}, {"ru": "Это яблоко.", "ua": "Це яблуко.", "w": ["It", "is", "an", "apple."]}, {"ru": "Это яйцо.", "ua": "Це яйце.", "w": ["It", "is", "an", "egg."]}]}, {"title": "We are", "items": [{"ru": "Мы студенты.", "ua": "Ми студенти.", "w": ["We", "are", "students."]}, {"ru": "Мы друзья.", "ua": "Ми друзі.", "w": ["We", "are", "friends."]}, {"ru": "Мы учителя.", "ua": "Ми вчителі.", "w": ["We", "are", "teachers."]}, {"ru": "Мы сёстры.", "ua": "Ми сестри.", "w": ["We", "are", "sisters."]}, {"ru": "Мы братья.", "ua": "Ми брати.", "w": ["We", "are", "brothers."]}, {"ru": "Мы соседи.", "ua": "Ми сусіди.", "w": ["We", "are", "neighbors."]}, {"ru": "Мы врачи.", "ua": "Ми лікарі.", "w": ["We", "are", "doctors."]}, {"ru": "Мы медсёстры.", "ua": "Ми медсестри.", "w": ["We", "are", "nurses."]}, {"ru": "Мы партнёры.", "ua": "Ми партнери.", "w": ["We", "are", "partners."]}, {"ru": "Мы близнецы.", "ua": "Ми близнюки.", "w": ["We", "are", "twins."]}, {"ru": "Мы команда.", "ua": "Ми команда.", "w": ["We", "are", "a", "team."]}, {"ru": "Мы семья.", "ua": "Ми сім’я.", "w": ["We", "are", "a", "family."]}]}, {"title": "They are", "items": [{"ru": "Они студенты.", "ua": "Вони студенти.", "w": ["They", "are", "students."]}, {"ru": "Они друзья.", "ua": "Вони друзі.", "w": ["They", "are", "friends."]}, {"ru": "Они врачи.", "ua": "Вони лікарі.", "w": ["They", "are", "doctors."]}, {"ru": "Они учителя.", "ua": "Вони вчителі.", "w": ["They", "are", "teachers."]}, {"ru": "Они медсёстры.", "ua": "Вони медсестри.", "w": ["They", "are", "nurses."]}, {"ru": "Они соседи.", "ua": "Вони сусіди.", "w": ["They", "are", "neighbors."]}, {"ru": "Они братья.", "ua": "Вони брати.", "w": ["They", "are", "brothers."]}, {"ru": "Они сёстры.", "ua": "Вони сестри.", "w": ["They", "are", "sisters."]}, {"ru": "Они близнецы.", "ua": "Вони близнюки.", "w": ["They", "are", "twins."]}, {"ru": "Они дети.", "ua": "Вони діти.", "w": ["They", "are", "kids."]}, {"ru": "Они актёры.", "ua": "Вони актори.", "w": ["They", "are", "actors."]}, {"ru": "Это собаки.", "ua": "Це собаки.", "w": ["They", "are", "dogs."]}]}, {"title": "Contractions", "items": [{"ru": "Я учитель.", "ua": "Я вчитель.", "w": ["I’m", "a", "teacher."]}, {"ru": "Я студент.", "ua": "Я студент.", "w": ["I’m", "a", "student."]}, {"ru": "Я медсестра.", "ua": "Я медсестра.", "w": ["I’m", "a", "nurse."]}, {"ru": "Я шеф-повар.", "ua": "Я шеф-кухар.", "w": ["I’m", "a", "chef."]}, {"ru": "Ты врач.", "ua": "Ти лікар.", "w": ["You’re", "a", "doctor."]}, {"ru": "Ты студент.", "ua": "Ти студент.", "w": ["You’re", "a", "student."]}, {"ru": "Ты друг.", "ua": "Ти друг.", "w": ["You’re", "a", "friend."]}, {"ru": "Ты художник.", "ua": "Ти художник.", "w": ["You’re", "an", "artist."]}, {"ru": "Он пилот.", "ua": "Він пілот.", "w": ["He’s", "a", "pilot."]}, {"ru": "Он водитель.", "ua": "Він водій.", "w": ["He’s", "a", "driver."]}, {"ru": "Он студент.", "ua": "Він студент.", "w": ["He’s", "a", "student."]}, {"ru": "Он актёр.", "ua": "Він актор.", "w": ["He’s", "an", "actor."]}, {"ru": "Она учительница.", "ua": "Вона вчителька.", "w": ["She’s", "a", "teacher."]}, {"ru": "Она медсестра.", "ua": "Вона медсестра.", "w": ["She’s", "a", "nurse."]}, {"ru": "Она юрист.", "ua": "Вона юристка.", "w": ["She’s", "a", "lawyer."]}, {"ru": "Она художница.", "ua": "Вона художниця.", "w": ["She’s", "an", "artist."]}, {"ru": "Это собака.", "ua": "Це собака.", "w": ["It’s", "a", "dog."]}, {"ru": "Это книга.", "ua": "Це книжка.", "w": ["It’s", "a", "book."]}, {"ru": "Это подарок.", "ua": "Це подарунок.", "w": ["It’s", "a", "gift."]}, {"ru": "Это яблоко.", "ua": "Це яблуко.", "w": ["It’s", "an", "apple."]}, {"ru": "Мы друзья.", "ua": "Ми друзі.", "w": ["We’re", "friends."]}, {"ru": "Мы студенты.", "ua": "Ми студенти.", "w": ["We’re", "students."]}, {"ru": "Мы соседи.", "ua": "Ми сусіди.", "w": ["We’re", "neighbors."]}, {"ru": "Мы команда.", "ua": "Ми команда.", "w": ["We’re", "a", "team."]}, {"ru": "Они врачи.", "ua": "Вони лікарі.", "w": ["They’re", "doctors."]}, {"ru": "Они друзья.", "ua": "Вони друзі.", "w": ["They’re", "friends."]}, {"ru": "Они студенты.", "ua": "Вони студенти.", "w": ["They’re", "students."]}, {"ru": "Они близнецы.", "ua": "Вони близнюки.", "w": ["They’re", "twins."]}]}, {"title": "+ adjective", "items": [{"ru": "Я новый ученик.", "ua": "Я новий учень.", "w": ["I’m", "a", "new", "student."]}, {"ru": "Я хороший повар.", "ua": "Я хороший кухар.", "w": ["I’m", "a", "good", "cook."]}, {"ru": "Я занятая мама.", "ua": "Я зайнята мама.", "w": ["I’m", "a", "busy", "mom."]}, {"ru": "Ты хороший друг.", "ua": "Ти хороший друг.", "w": ["You’re", "a", "good", "friend."]}, {"ru": "Ты отличный учитель.", "ua": "Ти чудовий вчитель.", "w": ["You’re", "a", "great", "teacher."]}, {"ru": "Ты хороший человек.", "ua": "Ти хороша людина.", "w": ["You’re", "a", "nice", "person."]}, {"ru": "Он хороший врач.", "ua": "Він хороший лікар.", "w": ["He’s", "a", "good", "doctor."]}, {"ru": "Он хороший парень.", "ua": "Він хороший хлопець.", "w": ["He’s", "a", "nice", "guy."]}, {"ru": "Он высокий мужчина.", "ua": "Він високий чоловік.", "w": ["He’s", "a", "tall", "man."]}, {"ru": "Она замечательная мама.", "ua": "Вона чудова мама.", "w": ["She’s", "a", "great", "mom."]}, {"ru": "Она хорошая ученица.", "ua": "Вона хороша учениця.", "w": ["She’s", "a", "good", "student."]}, {"ru": "Она занятая женщина.", "ua": "Вона зайнята жінка.", "w": ["She’s", "a", "busy", "woman."]}, {"ru": "Это большой дом.", "ua": "Це великий будинок.", "w": ["It’s", "a", "big", "house."]}, {"ru": "Это новая машина.", "ua": "Це нова машина.", "w": ["It’s", "a", "new", "car."]}, {"ru": "Это хорошая идея.", "ua": "Це гарна ідея.", "w": ["It’s", "a", "good", "idea."]}, {"ru": "Мы хорошие друзья.", "ua": "Ми хороші друзі.", "w": ["We’re", "good", "friends."]}, {"ru": "Мы новые студенты.", "ua": "Ми нові студенти.", "w": ["We’re", "new", "students."]}, {"ru": "Мы большая семья.", "ua": "Ми велика родина.", "w": ["We’re", "a", "big", "family."]}, {"ru": "Они хорошие люди.", "ua": "Вони хороші люди.", "w": ["They’re", "nice", "people."]}, {"ru": "Они хорошие дети.", "ua": "Вони хороші діти.", "w": ["They’re", "good", "kids."]}, {"ru": "Они старые друзья.", "ua": "Вони давні друзі.", "w": ["They’re", "old", "friends."]}]}, {"title": "+ my, your, her", "items": [{"ru": "Я ваш учитель.", "ua": "Я ваш вчитель.", "w": ["I’m", "your", "teacher."]}, {"ru": "Я её брат.", "ua": "Я її брат.", "w": ["I’m", "her", "brother."]}, {"ru": "Ты мой лучший друг.", "ua": "Ти мій найкращий друг.", "w": ["You’re", "my", "best", "friend."]}, {"ru": "Ты мой новый сосед.", "ua": "Ти мій новий сусід.", "w": ["You’re", "my", "new", "neighbor."]}, {"ru": "Он мой муж.", "ua": "Він мій чоловік.", "w": ["He’s", "my", "husband."]}, {"ru": "Он наш начальник.", "ua": "Він наш начальник.", "w": ["He’s", "our", "boss."]}, {"ru": "Она моя сестра.", "ua": "Вона моя сестра.", "w": ["She’s", "my", "sister."]}, {"ru": "Она наша учительница.", "ua": "Вона наша вчителька.", "w": ["She’s", "our", "teacher."]}, {"ru": "Это мой телефон.", "ua": "Це мій телефон.", "w": ["It’s", "my", "phone."]}, {"ru": "Это твой кофе.", "ua": "Це твоя кава.", "w": ["It’s", "your", "coffee."]}, {"ru": "Мы ваши соседи.", "ua": "Ми ваші сусіди.", "w": ["We’re", "your", "neighbors."]}, {"ru": "Мы его родители.", "ua": "Ми його батьки.", "w": ["We’re", "his", "parents."]}, {"ru": "Это мои дети.", "ua": "Це мої діти.", "w": ["They’re", "my", "kids."]}, {"ru": "Это наши друзья.", "ua": "Це наші друзі.", "w": ["They’re", "our", "friends."]}]}, {"title": "Names as subject", "items": [{"ru": "Моя мама — стоматолог.", "ua": "Моя мама — стоматолог.", "w": ["My", "mom", "is", "a", "dentist."]}, {"ru": "Мой папа — инженер.", "ua": "Мій тато — інженер.", "w": ["My", "dad", "is", "an", "engineer."]}, {"ru": "Моя сестра — певица.", "ua": "Моя сестра — співачка.", "w": ["My", "sister", "is", "a", "singer."]}, {"ru": "Мой брат — водитель.", "ua": "Мій брат — водій.", "w": ["My", "brother", "is", "a", "driver."]}, {"ru": "Том — мой брат.", "ua": "Том — мій брат.", "w": ["Tom", "is", "my", "brother."]}, {"ru": "Кейт — моя лучшая подруга.", "ua": "Кейт — моя найкраща подруга.", "w": ["Kate", "is", "my", "best", "friend."]}, {"ru": "Анна — официантка.", "ua": "Анна — офіціантка.", "w": ["Anna", "is", "a", "waitress."]}, {"ru": "Мистер Браун — наш учитель.", "ua": "Містер Браун — наш вчитель.", "w": ["Mr.", "Brown", "is", "our", "teacher."]}, {"ru": "Макс — наша собака.", "ua": "Макс — наш пес.", "w": ["Max", "is", "our", "dog."]}, {"ru": "Луна — моя кошка.", "ua": "Луна — моя кішка.", "w": ["Luna", "is", "my", "cat."]}, {"ru": "Мои родители — учителя.", "ua": "Мої батьки — вчителі.", "w": ["My", "parents", "are", "teachers."]}, {"ru": "Мои друзья — студенты.", "ua": "Мої друзі — студенти.", "w": ["My", "friends", "are", "students."]}, {"ru": "Майк и Сэм — братья.", "ua": "Майк і Сем — брати.", "w": ["Mike", "and", "Sam", "are", "brothers."]}, {"ru": "Мы с Лизой подруги.", "ua": "Ми з Лізою подруги.", "w": ["Lisa", "and", "I", "are", "friends."]}, {"ru": "Чикаго — большой город.", "ua": "Чикаго — велике місто.", "w": ["Chicago", "is", "a", "big", "city."]}, {"ru": "Бостон — красивый город.", "ua": "Бостон — гарне місто.", "w": ["Boston", "is", "a", "beautiful", "city."]}, {"ru": "Кофе — мой любимый напиток.", "ua": "Кава — мій улюблений напій.", "w": ["Coffee", "is", "my", "favorite", "drink."]}, {"ru": "Пицца — моя любимая еда.", "ua": "Піца — моя улюблена їжа.", "w": ["Pizza", "is", "my", "favorite", "food."]}, {"ru": "Воскресенье — мой любимый день.", "ua": "Неділя — мій улюблений день.", "w": ["Sunday", "is", "my", "favorite", "day."]}, {"ru": "Сегодня мой день рождения.", "ua": "Сьогодні мій день народження.", "w": ["Today", "is", "my", "birthday."]}]}];
+
+var KEY = "speakitright_saywho_v1";
+var done = { b: {}, s: {} };
+var lang = "ru";
+try { lang = (localStorage.getItem(KEY + "_lang") === "ua") ? "ua" : "ru"; } catch (e) {}
+function setLang(which) {
+  lang = (which === "ua") ? "ua" : "ru";
+  $("lgRu").className = "lg" + (lang === "ru" ? " on" : "");
+  $("lgUa").className = "lg" + (lang === "ua" ? " on" : "");
+  try { localStorage.setItem(KEY + "_lang", lang); } catch (e) {}
+  var it = cur();
+  if (it) $("ru").textContent = it[lang] || it.ru;
+}
+try {
+  var stored = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (stored && stored.b && stored.s) done = stored;
+} catch (e) { done = { b: {}, s: {} }; }
+
+var tab = "b";
+
+var si = 0, ii = 0;
+var placed = [], pool = [], tilt = [];
+var revealed = false;
+
+function $(id) { return document.getElementById(id); }
+function cur() { return DATA[si].items[ii]; }
+function words() { return cur().w; }
+function key(a, b) { return a + ":" + b; }
+
+function total() {
+  var t = 0;
+  for (var i = 0; i < DATA.length; i++) t += DATA[i].items.length;
+  return t;
+}
+function countDone(map) {
+  var n = 0;
+  for (var k in map) if (map.hasOwnProperty(k) && map[k]) n++;
+  return n;
+}
+function totalOf(list) {
+  var t = 0;
+  for (var i = 0; i < list.length; i++) t += list[i].items.length;
+  return t;
+}
+function updateBar() {
+  var pct = countDone(done.b) / totalOf(DATA);
+  $("bar").style.width = Math.round(pct * 100) + "%";
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+
+/* ---------- sound ---------- */
+var actx = null, muted = false;
+try { muted = localStorage.getItem(KEY + "_mute") === "1"; } catch (e) {}
+
+function audio() {
+  if (muted) return null;
+  try {
+    if (!actx) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      actx = new C();
+    }
+    if (actx.state === "suspended" && actx.resume) actx.resume();
+    return actx;
+  } catch (e) { return null; }
+}
+
+function tone(freq, dur, shape, vol, delay) {
+  var a = audio();
+  if (!a) return;
+  try {
+    var t0 = a.currentTime + (delay || 0);
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = shape || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.07, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  } catch (e) {}
+}
+
+function sfx(name) {
+  if (muted) return;
+  if (name === "place") tone(500 + Math.min(placed.length, 7) * 58, 0.085, "triangle", 0.06);
+  else if (name === "back") tone(360, 0.085, "triangle", 0.045);
+  else if (name === "right") {
+    tone(659, 0.13, "sine", 0.075, 0);
+    tone(880, 0.16, "sine", 0.070, 0.085);
+    tone(1175, 0.22, "sine", 0.055, 0.17);
+  } else if (name === "wrong") {
+    tone(233, 0.13, "sine", 0.055, 0);
+    tone(185, 0.17, "sine", 0.050, 0.10);
+  } else if (name === "hint") tone(587, 0.08, "sine", 0.045);
+  else if (name === "tap") tone(320, 0.05, "sine", 0.035);
+}
+
+function paintSound() {
+  $("sndOn").hidden = muted;
+  $("sndOff").hidden = !muted;
+  $("btnSound").setAttribute("aria-pressed", muted ? "false" : "true");
+}
+
+function toggleSound() {
+  muted = !muted;
+  try { localStorage.setItem(KEY + "_mute", muted ? "1" : "0"); } catch (e) {}
+  paintSound();
+  if (!muted) sfx("place");
+}
+
+function setGo(solved) {
+  var g = $("btnCheck");
+  g.textContent = solved ? "Next" : "Check";
+  g.className = solved ? "go done" : "go";
+  g.setAttribute("data-act", solved ? "next" : "check");
+}
+
+function updateSteps() {
+  $("btnPrev").disabled = (si === 0 && ii === 0);
+  $("btnNext").disabled = (si === DATA.length - 1 && ii === DATA[si].items.length - 1);
+}
+
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ---------- drawer ---------- */
+function buildDrawer() {
+  var box = $("setlist");
+  box.innerHTML = "";
+  var list = DATA, map = done.b, here = si;
+  for (var s = 0; s < list.length; s++) {
+    (function (s) {
+      var n = 0;
+      for (var i = 0; i < list[s].items.length; i++) if (map[key(s, i)]) n++;
+      var b = document.createElement("button");
+      b.className = "setrow" + (s === here ? " on" : "");
+      b.innerHTML = "<span>" + list[s].title + "</span><small>" + n + "/" + list[s].items.length + "</small>";
+      b.onclick = function () {
+        si = s; ii = 0; closeDrawer(); load();
+      };
+      box.appendChild(b);
+    })(s);
+  }
+}
+function openDrawer() { buildDrawer(); $("drawer").className = "drawer open"; $("scrim").className = "scrim open"; }
+function closeDrawer() { $("drawer").className = "drawer"; $("scrim").className = "scrim"; }
+
+/* ---------- word blocks ---------- */
+function makeWord(idx, where) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.textContent = words()[idx];
+  b.setAttribute("data-idx", String(idx));
+  b.setAttribute("draggable", "true");
+
+  if (where === "pool") {
+    b.className = "w c" + (idx % 4);
+    b.style.transform = "rotate(" + tilt[idx] + "deg)";
+  } else {
+    b.className = "w";
+  }
+
+  b.onclick = function () {
+    if (where === "pool") {
+      pool.splice(pool.indexOf(idx), 1);
+      placed.push(idx);
+      sfx("place");
+    } else {
+      placed.splice(placed.indexOf(idx), 1);
+      pool.push(idx);
+      sfx("back");
+    }
+    clearMarks();
+    draw();
+  };
+  b.addEventListener("dragstart", function (ev) {
+    b.className += " dragging";
+    try { ev.dataTransfer.setData("text/plain", String(idx)); ev.dataTransfer.effectAllowed = "move"; } catch (e) {}
+  });
+  b.addEventListener("dragend", function () { b.className = b.className.replace(" dragging", ""); });
+  return b;
+}
+
+function draw() {
+  var a = $("answer"), p = $("pool"), i;
+  a.innerHTML = ""; p.innerHTML = "";
+  for (i = 0; i < placed.length; i++) {
+    a.appendChild(makeWord(placed[i], "answer"));
+    if (cur().b !== undefined && placed[i] === cur().b) {
+      var br = document.createElement("span"); br.className = "brk"; a.appendChild(br);
+    }
+  }
+  for (i = 0; i < pool.length; i++) p.appendChild(makeWord(pool[i], "pool"));
+  $("pos").textContent = (ii + 1) + " of " + DATA[si].items.length;
+  $("setname").textContent = DATA[si].title;
+  updateBar();
+}
+
+function clearMarks() {
+  $("answer").className = "rail";
+  $("msg").textContent = "";
+  $("msg").className = "msg";
+}
+
+function load() {
+  var it = cur(), i;
+  revealed = false;
+  placed = []; pool = []; tilt = [];
+  for (i = 0; i < it.w.length; i++) { pool.push(i); tilt.push((Math.random() * 2.4 - 1.2).toFixed(2)); }
+  shuffle(pool);
+  $("ru").textContent = it[lang] || it.ru;
+  $("solved").className = "result";
+  $("en").textContent = "";
+  clearMarks();
+  draw();
+  setGo(false);
+  updateSteps();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+/* ---------- checking ---------- */
+function correctText() { return words().join(" "); }
+function placedText() {
+  var o = [];
+  for (var i = 0; i < placed.length; i++) o.push(words()[placed[i]]);
+  return o.join(" ");
+}
+
+function markWords() {
+  var kids = $("answer").children, ws = words();
+  for (var i = 0; i < kids.length; i++) {
+    var idx = parseInt(kids[i].getAttribute("data-idx"), 10);
+    kids[i].className = "w " + (ws[idx] === ws[i] ? "right" : "wrong");
+  }
+}
+
+function check() {
+  if (!placed.length) return;
+  if (placed.length < words().length) {
+    var left = words().length - placed.length;
+    $("answer").className = "rail bad";
+    $("msg").className = "msg no";
+    $("msg").textContent = (left === 1)
+      ? "There is still one word to use."
+      : "There are still " + left + " words to use.";
+    sfx("wrong");
+    return;
+  }
+  if (placedText() === correctText()) {
+    $("answer").className = "rail good";
+    $("msg").textContent = "Yes. That's it.";
+    $("msg").className = "msg ok";
+    if (!revealed) { done.b[key(si, ii)] = 1; save(); }
+    reveal();
+    updateBar();
+    setGo(true);
+    sfx("right");
+  } else {
+    $("answer").className = "rail bad";
+    markWords();
+    $("msg").textContent = "Not yet. Look at the underlined words.";
+    $("msg").className = "msg no";
+    sfx("wrong");
+  }
+}
+
+function reveal() {
+  $("en").textContent = cur().d || correctText();
+  $("solved").className = "result show";
+}
+
+function hint() {
+  sfx("hint");
+  var ws = words(), next = ws[placed.length];
+  if (next === undefined) return;
+  var kids = $("pool").children;
+  for (var i = 0; i < kids.length; i++) {
+    var idx = parseInt(kids[i].getAttribute("data-idx"), 10);
+    if (ws[idx] === next) { kids[i].className = "w hint"; kids[i].style.transform = "rotate(0deg)"; return; }
+  }
+}
+
+function showAnswer() {
+  revealed = true;
+  placed = []; pool = [];
+  for (var i = 0; i < words().length; i++) placed.push(i);
+  clearMarks();
+  draw();
+  reveal();
+  $("msg").textContent = "Read it, clear it, build it again.";
+  $("msg").className = "msg";
+  setGo(true);
+}
+
+function speak() {
+  if (!("speechSynthesis" in window)) return;
+  var u = new SpeechSynthesisUtterance(correctText());
+  u.lang = "en-GB"; u.rate = 0.92;
+  var vs = window.speechSynthesis.getVoices() || [];
+  for (var i = 0; i < vs.length; i++) {
+    if (vs[i].lang && vs[i].lang.indexOf("en-GB") === 0) { u.voice = vs[i]; break; }
+  }
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+function go(step) {
+  var n = DATA[si].items.length;
+  if (step > 0) {
+    if (ii < n - 1) ii++;
+    else if (si < DATA.length - 1) { si++; ii = 0; }
+  } else {
+    if (ii > 0) ii--;
+    else if (si > 0) { si--; ii = DATA[si].items.length - 1; }
+  }
+  load();
+}
+
+
+function setTab(which) {        // only one mode in this file
+  tab = "b";
+  $("viewB").hidden = false;
+  load();
+}
+
+
+/* ---------- drag targets ---------- */
+(function () {
+  var a = $("answer");
+  a.addEventListener("dragover", function (ev) { ev.preventDefault(); a.className = a.className.indexOf("over") > -1 ? a.className : a.className + " over"; });
+  a.addEventListener("dragleave", function () { a.className = a.className.replace(" over", ""); });
+  a.addEventListener("drop", function (ev) {
+    ev.preventDefault();
+    a.className = a.className.replace(" over", "");
+    var raw = "";
+    try { raw = ev.dataTransfer.getData("text/plain"); } catch (e) {}
+    var idx = parseInt(raw, 10);
+    if (isNaN(idx)) return;
+    var at = placed.length, kids = a.children;
+    for (var i = 0; i < kids.length; i++) {
+      var r = kids[i].getBoundingClientRect();
+      if (ev.clientX < r.left + r.width / 2 && ev.clientY < r.bottom) { at = i; break; }
+    }
+    var p = placed.indexOf(idx);
+    if (p > -1) { placed.splice(p, 1); if (p < at) at--; }
+    else { var q = pool.indexOf(idx); if (q > -1) pool.splice(q, 1); }
+    placed.splice(at, 0, idx);
+    clearMarks();
+    draw();
+  });
+
+  var pl = $("pool");
+  pl.addEventListener("dragover", function (ev) { ev.preventDefault(); });
+  pl.addEventListener("drop", function (ev) {
+    ev.preventDefault();
+    var raw = "";
+    try { raw = ev.dataTransfer.getData("text/plain"); } catch (e) {}
+    var idx = parseInt(raw, 10);
+    if (isNaN(idx)) return;
+    var p = placed.indexOf(idx);
+    if (p > -1) { placed.splice(p, 1); pool.push(idx); clearMarks(); draw(); }
+  });
+})();
+
+$("btnCheck").onclick = function () {
+  if ($("btnCheck").getAttribute("data-act") === "next") { sfx("tap"); go(1); } else check();
+};
+$("btnSound").onclick = toggleSound;
+paintSound();
+$("btnHint").onclick = hint;
+$("btnClear").onclick = function () {
+  setGo(false);
+  pool = pool.concat(placed); placed = [];
+  clearMarks(); $("solved").className = "result"; draw();
+};
+$("btnShow").onclick = showAnswer;
+$("btnSay").onclick = speak;
+$("btnNext").onclick = function () { sfx("tap"); go(1); };
+$("btnPrev").onclick = function () { sfx("tap"); go(-1); };
+$("btnSets").onclick = openDrawer;
+$("scrim").onclick = closeDrawer;
+
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter") {
+    ev.preventDefault();
+    if ($("btnCheck").getAttribute("data-act") === "next") {
+      go(1);
+    } else check();
+  }
+  if (ev.key === "Escape") closeDrawer();
+});
+
+$("lgRu").onclick = function () { sfx("tap"); setLang("ru"); };
+$("lgUa").onclick = function () { sfx("tap"); setLang("ua"); };
+
+setTab("b");
+setLang(lang);
+window.DATA = DATA;
+</script>
+</body>
+</html>
